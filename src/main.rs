@@ -1,19 +1,17 @@
 mod anki;
+mod commands;
+mod obsidian;
 mod utils;
 
-use crate::anki::connect;
-use crate::anki::connect::NotesInfo;
+use crate::commands::Cli;
+use clap::Parser;
 
 fn main() {
     dotenvy::dotenv().ok();
-
-    match connect::notes_info(NotesInfo::new("deck:Japanese")) {
-        Ok(res) => {
-            println!("Notes found: {:#?}", res);
-            println!("Size: {}", res.result.len());
-        }
-        Err(err) => {
-            eprintln!("Error: {err}");
+    match Cli::parse().run() {
+        Ok(_) => {}
+        Err(e) => {
+            eprintln!("{}", e);
         }
     }
 }

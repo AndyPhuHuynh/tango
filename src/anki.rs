@@ -32,11 +32,11 @@ pub fn is_anki_running() -> bool {
     false
 }
 
-pub fn anki_backup_database() -> io::Result<()> {
+pub fn backup_database() -> io::Result<()> {
     if is_anki_running() {
         return Err(io::Error::new(
             ErrorKind::Other,
-            "Unable to backup database in anki running. Please close Anki and try again.",
+            "Unable to backup database. Please close Anki and try again.",
         ));
     }
 
@@ -64,6 +64,7 @@ pub fn anki_backup_database() -> io::Result<()> {
     zip.write_all(&buffer)?;
 
     zip.finish()?;
+    fs::remove_file(&backup_path)?;
 
     println!("Backup created at {}", zip_path.display());
     Ok(())

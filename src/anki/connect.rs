@@ -1,5 +1,5 @@
 use crate::anki::is_anki_running;
-use anyhow::{Result, bail};
+use anyhow::{Result, anyhow, bail};
 use reqwest::blocking::{Client, RequestBuilder};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -56,26 +56,37 @@ impl NotesInfo {
 #[derive(Debug, Deserialize)]
 pub struct NotesInfoField {
     pub value: String,
-    pub order: i32,
+    // pub order: i32,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct NoteInfoResult {
-    #[serde(rename = "noteId")]
-    pub note_id: i64,
-    pub profile: String,
-    #[serde(rename = "modelName")]
-    pub model_name: String,
+    // #[serde(rename = "noteId")]
+    // pub note_id: i64,
+    // pub profile: String,
+    // #[serde(rename = "modelName")]
+    // pub model_name: String,
     pub tags: Vec<String>,
     pub fields: HashMap<String, NotesInfoField>,
-    pub r#mod: i64,
-    pub cards: Vec<i64>,
+    // pub r#mod: i64,
+    // pub cards: Vec<i64>,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct NotesInfoResponse {
     pub result: Vec<NoteInfoResult>,
     pub error: Option<String>,
+}
+
+impl TryFrom<NotesInfoResponse> for Vec<NoteInfoResult> {
+    type Error = anyhow::Error;
+
+    fn try_from(response: NotesInfoResponse) -> Result<Self> {
+        match response.error {
+            None => Ok(response.result),
+            Some(err) => Err(anyhow!(err)),
+        }
+    }
 }
 
 fn connect_client() -> Result<RequestBuilder> {
@@ -85,10 +96,10 @@ fn connect_client() -> Result<RequestBuilder> {
     Ok(Client::new().post(URL))
 }
 
-pub fn notes_info(request: NotesInfo) -> Result<NotesInfoResponse> {
+pub fn notes_info(request: NotesInfo) -> Result<Vec<NoteInfoResult>> {
     let response: NotesInfoResponse = connect_client()?
         .json(&request.into_request())
         .send()?
         .json()?;
-    Ok(response)
+    response.try_into()
 }
