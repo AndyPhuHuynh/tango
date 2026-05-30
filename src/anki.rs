@@ -1,5 +1,9 @@
-pub mod connect;
+pub mod client;
+pub mod endpoints;
 pub mod note;
+mod params;
+mod request;
+mod response;
 
 use crate::utils;
 use chrono::Local;

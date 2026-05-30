@@ -1,6 +1,7 @@
 mod anki;
 mod commands;
 mod obsidian;
+mod sync;
 mod utils;
 
 use crate::commands::Cli;
